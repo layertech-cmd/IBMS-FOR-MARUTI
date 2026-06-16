@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Layer 1 · IBMS for Maruti Suzuki — Gujarat Plant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#0C0A22; --ink2:#15123A; --ink3:#221C57;
+  --violet:#7C3AED; --magenta:#E0218A; --purple:#C026A9;
+  --grad:linear-gradient(120deg,#7C3AED 0%,#C026A9 55%,#E0218A 100%);
+  --grad-soft:linear-gradient(120deg,rgba(124,58,237,.14),rgba(224,33,138,.14));
+  --bg:#FFFFFF; --surface:#F7F6FC; --surface2:#EFEDFA; --line:#E7E3F4;
+  --text:#16142E; --muted:#6A6587;
+  --ok:#16C098; --warn:#F5A524; --alarm:#F0384B; --signal:#2DD4DA;
+  --r:18px; --r-sm:12px;
+  --slideW:1280px; --slideH:720px;
+}
+/* ---- THEMES ---- */
+body[data-theme="dark"]{
+  --bg:#0C0A22; --s-bg:#0C0A22;
+  --text:#ffffff; --muted:rgba(255,255,255,.72);
+  --surface:rgba(255,255,255,.05); --surface2:rgba(255,255,255,.08); --line:rgba(255,255,255,.12);
+  --card-bg:rgba(255,255,255,.045); --card-bd:rgba(255,255,255,.1);
+  --ic-bg:rgba(255,255,255,.06); --ic-stroke:#F0A8DC;
+  --eyebrow:#E9A8DC; --foot:#EBA9DC;
+  --chip-bd:rgba(255,255,255,.2); --chip-bg:rgba(255,255,255,.05);
+  --divider:rgba(255,255,255,.14); --brand-sub:#B9A8E8;
+  --glow1:rgba(224,33,138,.22); --glow2:rgba(124,58,237,.26);
+  --app-bg:radial-gradient(1200px 700px at 50% -10%,#1a1640 0%,#08071A 60%);
+  --node-fill:#15123A; --node-stroke:rgba(255,255,255,.18); --node-label:#EAE4FB; --node-dot:#ffffff;
+  --istat-bg:rgba(255,255,255,.04); --istat-bd:rgba(255,255,255,.12);
+  --chrome-bg:linear-gradient(0deg,rgba(8,7,26,.95),rgba(8,7,26,0)); --chrome-txt:rgba(255,255,255,.7); --chrome-ic:#ffffff;
+  --nbtn-bd:rgba(255,255,255,.16); --nbtn-bg:rgba(255,255,255,.06); --dot-off:rgba(255,255,255,.22);
+  --ring1:rgba(224,33,138,.25); --ring2:rgba(124,58,237,.22); --ring3:rgba(255,255,255,.1);
+}
+body[data-theme="light"]{
+  --bg:#FFFFFF; --s-bg:#FFFFFF;
+  --text:#16142E; --muted:#6A6587;
+  --surface:#F6F4FC; --surface2:#EFEDFA; --line:#E7E3F4;
+  --card-bg:#FFFFFF; --card-bd:#E9E5F4;
+  --ic-bg:linear-gradient(120deg,rgba(124,58,237,.14),rgba(224,33,138,.14)); --ic-stroke:#C026A9;
+  --eyebrow:#C026A9; --foot:#C026A9;
+  --chip-bd:#DED7EE; --chip-bg:#F5F2FC;
+  --divider:rgba(20,18,46,.12); --brand-sub:#8B7FC0;
+  --glow1:rgba(224,33,138,.06); --glow2:rgba(124,58,237,.09);
+  --app-bg:radial-gradient(1200px 700px at 50% -10%,#EEE9FB 0%,#E4DFF1 60%);
+  --node-fill:#F2EFFC; --node-stroke:rgba(20,18,46,.14); --node-label:#332C5C; --node-dot:#7C3AED;
+  --istat-bg:#F6F4FC; --istat-bd:#E9E5F4;
+  --chrome-bg:linear-gradient(0deg,rgba(248,246,253,.97),rgba(248,246,253,0)); --chrome-txt:#6A6587; --chrome-ic:#16142E;
+  --nbtn-bd:#DED7EE; --nbtn-bg:#F5F2FC; --dot-off:rgba(20,18,46,.18);
+  --ring1:rgba(224,33,138,.2); --ring2:rgba(124,58,237,.18); --ring3:rgba(20,18,46,.07);
+}
+.card,.istat,.step,.silo,.cover-foot .chip,.dbm .pill,.nbtn,#chrome,#stage,kbd{
+  transition:background-color .35s ease, border-color .35s ease, color .35s ease;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:#08071A; color:var(--text);
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+
+/* ============ STAGE ============ */
+#stage{position:fixed; inset:0; display:grid; place-items:center;
+  background:var(--app-bg);}
+#deck{
+  position:relative; width:var(--slideW); height:var(--slideH);
+  transform-origin:center center; border-radius:24px; overflow:hidden;
+  box-shadow:0 40px 120px -30px rgba(0,0,0,.7);
+}
+.slide{
+  position:absolute; inset:0; padding:64px 76px;
+  display:flex; flex-direction:column;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transform:translateY(14px) scale(.992);
+  transition:opacity .5s ease, transform .5s ease, visibility .5s, background-color .35s ease, color .35s ease;
+  color:var(--text);
+  background:
+    radial-gradient(900px 520px at 78% -8%,var(--glow1),transparent 60%),
+    radial-gradient(760px 520px at 8% 108%,var(--glow2),transparent 60%),
+    var(--s-bg);
+}
+.slide.active{opacity:1; visibility:visible; pointer-events:auto; transform:none;}
+@media (prefers-reduced-motion:reduce){
+  .slide{transition:opacity .25s ease, visibility .25s;}
+  .slide:not(.active){transform:none;}
+}
+
+/* ============ TYPE ============ */
+.eyebrow{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase; color:var(--purple);
+  display:inline-flex; align-items:center; gap:11px; color:var(--eyebrow);}
+.eyebrow::before{content:""; width:26px; height:2px; background:var(--grad); border-radius:2px;}
+h1.title{font-size:74px; line-height:.98; font-weight:800; letter-spacing:-.025em; margin:0;}
+h2{font-size:46px; line-height:1.04; font-weight:800; letter-spacing:-.02em; margin:0;}
+.lede{font-size:21px; line-height:1.5; color:var(--muted); font-weight:500; max-width:60ch;}
+.grad-text{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.head-block{margin-bottom:30px}
+.head-block .eyebrow{margin-bottom:18px}
+
+/* ============ COVER ============ */
+.cover{justify-content:flex-start; gap:0; position:relative; overflow:hidden;}
+.cover .glow{position:absolute; inset:0; pointer-events:none;}
+.cover .glow span{position:absolute; border-radius:50%; filter:blur(2px); opacity:.0; animation:pulseDot 4s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{opacity:.15; transform:scale(1)}50%{opacity:.6; transform:scale(1.25)}}
+.cover .ring{position:absolute; right:-160px; top:50%; transform:translateY(-50%);
+  width:620px; height:620px; opacity:.5;}
+.cover-brand{display:flex; align-items:center; gap:14px; margin-bottom:6px;}
+.logo-mark{width:42px; height:42px; border-radius:11px; background:var(--grad);
+  display:grid; place-items:center; box-shadow:0 8px 26px -6px rgba(224,33,138,.6);}
+.logo-mark b{color:#fff; font-size:22px; font-weight:800; line-height:1}
+.logo-word{font-weight:800; letter-spacing:-.01em; font-size:19px; color:var(--text);}
+.logo-word small{display:block; font-size:11px; letter-spacing:.18em; font-weight:600;
+  color:var(--brand-sub); font-family:'IBM Plex Mono',monospace;}
+.cover h1{font-size:70px; max-width:18ch; position:relative; z-index:2;}
+.cover .sub{font-size:22px; color:var(--muted); font-weight:500; max-width:46ch; position:relative; z-index:2;}
+.cover-top{position:relative; z-index:2;}
+.cover-hero{flex:1; display:flex; flex-direction:column; justify-content:center; gap:22px; position:relative; z-index:2;}
+.cover-foot{margin-top:auto; padding-top:22px; border-top:1px solid var(--divider);
+  display:flex; gap:13px; align-items:center; position:relative; z-index:2; flex-wrap:wrap;}
+.cover-foot .chip{font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.04em;
+  color:var(--text); padding:10px 16px; border:1px solid var(--chip-bd); border-radius:99px;
+  background:var(--chip-bg); display:flex; align-items:center; gap:9px;}
+.dotlive{width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 0 rgba(22,192,152,.6); animation:live 2s infinite;}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(22,192,152,.55)}70%{box-shadow:0 0 0 8px rgba(22,192,152,0)}100%{box-shadow:0 0 0 0 rgba(22,192,152,0)}}
+
+/* ============ PROBLEM ============ */
+.silo-row{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:6px;}
+.silo{border:1px solid var(--line); border-radius:var(--r); padding:22px; background:var(--surface);
+  position:relative; overflow:hidden;}
+.silo .scr{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; color:var(--alarm); text-transform:uppercase; font-weight:600;}
+.silo h4{margin:12px 0 6px; font-size:21px; font-weight:700;}
+.silo p{margin:0; font-size:14.5px; color:var(--muted); line-height:1.45;}
+.silo::after{content:""; position:absolute; right:-30px; bottom:-30px; width:90px; height:90px;
+  border:2px dashed var(--line); border-radius:50%;}
+.punch{margin-top:26px; font-size:27px; font-weight:800; letter-spacing:-.01em;}
+.punch .grad-text{font-weight:800}
+
+/* ============ HUB (signature) ============ */
+.hub-wrap{flex:1; display:grid; grid-template-columns:1.05fr 1fr; gap:40px; align-items:center; margin-top:8px;}
+.hub-copy .lede{margin-top:18px}
+.hub-stage{position:relative; aspect-ratio:1/1; max-height:480px; margin-left:auto; width:100%;}
+.hub-svg{width:100%; height:100%; overflow:visible;}
+.spoke{stroke:url(#gline); stroke-width:2; fill:none; stroke-linecap:round;
+  stroke-dasharray:6 8; animation:flow 2.4s linear infinite;}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.spoke{animation:none; stroke-dasharray:none;}}
+.node-c{fill:var(--node-fill); stroke:var(--node-stroke);}
+.node-label{font-family:'IBM Plex Mono',monospace; font-size:11.5px; fill:var(--node-label); font-weight:500;}
+.node-dot{fill:var(--node-dot)}
+.hub-core{fill:url(#gcore);}
+.core-label{font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; fill:#fff;}
+.pulse-ring{fill:none; stroke:var(--magenta); stroke-width:2; opacity:0; animation:radar 3s ease-out infinite;}
+@keyframes radar{0%{r:62px; opacity:.5}100%{r:150px; opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse-ring{display:none}}
+
+/* ============ SCOPE GRID ============ */
+.scope{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px; flex:1; align-content:center;}
+.card{border:1px solid var(--card-bd); border-radius:var(--r); padding:22px 22px 20px; background:var(--card-bg);
+  transition:transform .25s ease, box-shadow .25s ease, background-color .35s ease, border-color .35s ease; position:relative;}
+.card .ic{width:44px; height:44px; border-radius:12px; background:var(--ic-bg);
+  display:grid; place-items:center; margin-bottom:14px;}
+.card .ic svg{width:23px; height:23px; stroke:var(--ic-stroke); fill:none; stroke-width:1.7;}
+.card h4{margin:0 0 7px; font-size:19px; font-weight:700;}
+.card p{margin:0; font-size:14px; line-height:1.46; color:var(--muted);}
+.card .tag{position:absolute; top:20px; right:20px; font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.12em; color:var(--purple); opacity:.7;}
+
+/* ============ STEPS ============ */
+.steps{display:flex; flex-direction:column; gap:10px; margin-top:4px; flex:1; justify-content:center;}
+.step{display:flex; gap:18px; align-items:center; padding:12px 20px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line);}
+.step .n{flex:none; width:38px; height:38px; border-radius:11px; background:var(--grad); color:#fff;
+  font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:16px; display:grid; place-items:center;}
+.step p{margin:0; font-size:16.5px; font-weight:500;}
+.step:nth-child(1) .n{background:var(--alarm)}
+.foot-note{margin-top:16px; font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.04em;
+  color:var(--foot); display:flex; align-items:center; gap:10px;}
+.foot-note::before{content:""; width:18px; height:18px; border-radius:50%; background:var(--grad); flex:none;}
+
+/* ============ FEATURE CARDS (use cases) ============ */
+.feat{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px; flex:1; align-content:center;}
+
+/* ============ LIVE DASHBOARD ============ */
+.console{flex:1; min-height:0; display:flex; flex-direction:column; gap:12px;
+  background:linear-gradient(180deg,#0A0820,#0D0A26); border:1px solid rgba(255,255,255,.12);
+  border-radius:16px; padding:16px; box-shadow:inset 0 0 60px rgba(124,58,237,.08);}
+.con-bar{display:flex; align-items:center; gap:18px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.08);}
+.con-id{font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.12em; color:#fff;
+  display:flex; align-items:center; gap:10px; font-weight:600;}
+.cdot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:live 2s infinite;}
+.con-clock{font-size:14px; color:#B9A8E8; letter-spacing:.1em;}
+.con-pills{margin-left:auto; display:flex; gap:8px;}
+.pp{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; font-weight:600;
+  padding:6px 11px; border-radius:8px; display:flex; align-items:center; gap:7px; color:#fff;}
+.pp::before{content:"";width:7px;height:7px;border-radius:50%;}
+.pp.ok{background:rgba(22,192,152,.13)} .pp.ok::before{background:var(--ok);box-shadow:0 0 8px var(--ok);}
+.pp.warn{background:rgba(245,165,36,.14)} .pp.warn::before{background:var(--warn);box-shadow:0 0 8px var(--warn);}
+.con-grid{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1.25fr .85fr; gap:12px;}
+.con-col{display:flex; flex-direction:column; gap:12px; min-height:0;}
+.cam-grid{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; flex:1; min-height:0;}
+.cam{position:relative; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(135deg,#1a1640,#0c0a22);}
+.cam .feed{position:absolute; inset:0; opacity:.55;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px);}
+.cam .scan{position:absolute; left:0; right:0; height:34%; top:-34%;
+  background:linear-gradient(180deg,transparent,rgba(124,58,237,.18),transparent); animation:scan 3.4s linear infinite;}
+@keyframes scan{to{top:120%}}
+@media (prefers-reduced-motion:reduce){.cam .scan{animation:none;display:none}}
+.cam .live{position:absolute; top:7px; left:7px; font-family:'IBM Plex Mono',monospace; font-size:8.5px;
+  letter-spacing:.1em; color:#fff; background:rgba(240,56,75,.85); padding:2px 6px; border-radius:4px;
+  display:flex; align-items:center; gap:4px; font-weight:600;}
+.cam .live i{width:5px;height:5px;border-radius:50%;background:#fff;animation:live 1.4s infinite;}
+.cam .lbl{position:absolute; bottom:6px; left:8px; font-family:'IBM Plex Mono',monospace; font-size:9px;
+  color:rgba(255,255,255,.85); letter-spacing:.06em;}
+.cam .ts{position:absolute; bottom:6px; right:8px; font-family:'IBM Plex Mono',monospace; font-size:8.5px; color:rgba(255,255,255,.6);}
+.cam .mbox{position:absolute; width:26%; height:30%; border:1.5px solid var(--signal); border-radius:3px;
+  opacity:0; box-shadow:0 0 10px rgba(45,212,218,.5);}
+.panel{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:14px; min-height:0;}
+.panel .ph{font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:#9C8BD6; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;}
+.kpis{display:flex; gap:10px; margin-bottom:8px;}
+.kpi{flex:1; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:10px; padding:10px 12px;}
+.kpi b{display:block; font-size:22px; font-weight:800; color:#fff; line-height:1;}
+.kpi b small{font-size:12px; font-weight:600; color:#9C8BD6;}
+.kpi span{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; color:#8B83A8; text-transform:uppercase;}
+.chartbox{flex:1; min-height:0; position:relative;}
+.chartbox svg{width:100%; height:100%;}
+.con-center{display:flex; flex-direction:column;}
+.con-center .panel{flex:1; display:flex; flex-direction:column;}
+.events{flex:1; overflow:hidden; display:flex; flex-direction:column; gap:7px;}
+.ev{display:flex; gap:9px; align-items:flex-start; padding:8px 10px; border-radius:9px;
+  background:rgba(255,255,255,.03); border-left:2px solid var(--ok); animation:evin .4s ease;}
+@keyframes evin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ev .et{font-family:'IBM Plex Mono',monospace; font-size:9px; color:#8B83A8; flex:none; padding-top:1px;}
+.ev .em{font-size:11.5px; color:#E7E1F5; line-height:1.3;}
+.ev.sec{border-left-color:var(--magenta)} .ev.fire{border-left-color:var(--alarm)}
+.ev.pow{border-left-color:var(--warn)} .ev.acc{border-left-color:var(--signal)}
+.vid-note{margin-top:12px; font-size:12.5px; color:var(--muted); font-style:italic;}
+
+/* ============ CLIENTS ============ */
+.sectors{display:grid; grid-template-columns:repeat(2,1fr); gap:16px 30px; margin-top:8px; flex:1; align-content:center;}
+.sector h5{margin:0 0 12px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--purple);}
+.chips{display:flex; flex-wrap:wrap; gap:9px;}
+.chips span{font-size:15px; font-weight:600; padding:9px 16px; border-radius:99px;
+  background:var(--surface2); border:1px solid var(--line); color:var(--text);}
+
+/* ============ IMPACT ============ */
+.impact{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px; flex:1; align-content:center;}
+.istat{border-radius:var(--r); padding:26px 24px; border:1px solid var(--istat-bd);
+  background:var(--istat-bg);}
+.istat b{display:block; font-size:30px; font-weight:800; letter-spacing:-.01em;
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1.05;}
+.istat p{margin:9px 0 0; font-size:15px; color:var(--muted); line-height:1.4;}
+
+/* ============ CLOSE ============ */
+.close{justify-content:center; gap:26px;}
+.dbm{display:flex; gap:14px; margin-top:6px;}
+.dbm .pill{font-family:'IBM Plex Mono',monospace; font-size:15px; letter-spacing:.04em; font-weight:600;
+  padding:13px 26px; border-radius:99px; border:1px solid var(--chip-bd); color:var(--text);
+  background:var(--chip-bg);}
+.dbm .pill b{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.close .cta{margin-top:18px; display:flex; align-items:center; gap:18px;}
+.close .cta .big{font-size:30px; font-weight:800; letter-spacing:-.01em;}
+.contact{margin-top:6px; font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--muted);}
+
+/* ============ CHROME (nav) ============ */
+#chrome{position:fixed; left:0; right:0; bottom:0; height:62px; z-index:50;
+  display:flex; align-items:center; justify-content:space-between; padding:0 26px;
+  background:var(--chrome-bg);}
+#progress{position:fixed; top:0; left:0; height:3px; background:var(--grad); z-index:60; width:0; transition:width .4s ease;}
+.nav-btns{display:flex; gap:10px; align-items:center;}
+.nbtn{width:42px; height:42px; border-radius:12px; border:1px solid var(--nbtn-bd);
+  background:var(--nbtn-bg); color:var(--chrome-ic); cursor:pointer; display:grid; place-items:center;
+  transition:background-color .2s, border-color .2s;}
+.nbtn:hover{border-color:var(--magenta)}
+.nbtn:disabled{opacity:.3; cursor:default}
+.nbtn svg{width:18px; height:18px; stroke:var(--chrome-ic); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.tbtn svg{width:19px; height:19px;}
+.tbtn .moon{display:none}
+body[data-theme="light"] .tbtn .sun{display:none}
+body[data-theme="light"] .tbtn .moon{display:block}
+.counter{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--chrome-txt); letter-spacing:.08em;}
+.dots{display:flex; gap:7px; align-items:center;}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--dot-off); cursor:pointer; transition:all .2s; border:0; padding:0;}
+.dot.on{background:var(--grad); width:22px; border-radius:99px;}
+.deck-brand{display:flex; align-items:center; gap:9px; color:var(--chrome-txt); font-size:12px; font-family:'IBM Plex Mono',monospace; letter-spacing:.06em;}
+.deck-brand .m{width:22px;height:22px;border-radius:6px;background:var(--grad);display:grid;place-items:center;}
+.deck-brand .m b{color:#fff;font-size:12px;font-weight:800;}
+.hint{position:fixed; top:18px; right:20px; z-index:55; font-family:'IBM Plex Mono',monospace;
+  font-size:11px; color:var(--chrome-txt); opacity:.75; letter-spacing:.06em;}
+kbd{background:var(--nbtn-bg); border-radius:5px; padding:2px 7px; border:1px solid var(--nbtn-bd); color:var(--chrome-txt);}
+</style>
+</head>
+<body data-theme="dark">
+<div id="progress"></div>
+<div class="hint mono">← → navigate · <kbd>F</kbd> fullscreen · <kbd>T</kbd> theme</div>
+
+<div id="stage">
+  <div id="deck">
+
+    <!-- 1 · COVER -->
+    <section class="slide dark cover active">
+      <div class="glow" id="coverGlow"></div>
+      <svg class="ring" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+        <circle cx="300" cy="300" r="290" stroke="rgba(224,33,138,.25)" stroke-width="1"/>
+        <circle cx="300" cy="300" r="220" stroke="rgba(124,58,237,.22)" stroke-width="1"/>
+        <circle cx="300" cy="300" r="150" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+      </svg>
+      <div class="cover-top">
+        <div class="cover-brand">
+          <span class="logo-mark"><b>L1</b></span>
+          <span class="logo-word">Layer 1<small>SECURITY · SURVEILLANCE · INTEGRATION</small></span>
+        </div>
+      </div>
+      <div class="cover-hero">
+        <span class="eyebrow">Capability Briefing</span>
+        <h1>One plant.<br>One screen.<br><span class="grad-text">Total control.</span></h1>
+        <p class="sub">Integrated Building Management System for Maruti Suzuki — Gujarat Plant.</p>
+      </div>
+      <div class="cover-foot">
+        <span class="chip mono"><span class="dotlive"></span>17 JUN 2026 · 11:00 AM</span>
+        <span class="chip mono">MARUTI SUZUKI · GUJARAT PLANT</span>
+        <span class="chip mono">PRESENTED BY SONIK SATAPATHY</span>
+      </div>
+    </section>
+
+    <!-- 2 · PROBLEM -->
+    <section class="slide">
+      <div class="head-block">
+        <span class="eyebrow">The Problem</span>
+        <h2>A plant runs dozens of systems.<br>None of them talk to each other.</h2>
+      </div>
+      <p class="lede">Fire panels, CCTV, access control, HVAC, DG sets, energy meters — each on its own software, its own screen, its own operator. When something happens, the story is scattered across all of them, and minutes are lost stitching it together.</p>
+      <div class="silo-row">
+        <div class="silo"><span class="scr mono">// own screen</span><h4>Fire panel</h4><p>Sees the alarm — but can't see the camera or unlock a door.</p></div>
+        <div class="silo"><span class="scr mono">// own screen</span><h4>CCTV</h4><p>Sees the footage — but doesn't know an alarm just fired.</p></div>
+        <div class="silo"><span class="scr mono">// own screen</span><h4>Access control</h4><p>Holds every door — but waits for someone to react manually.</p></div>
+      </div>
+      <p class="punch">IBMS connects them into <span class="grad-text">one.</span></p>
+    </section>
+
+    <!-- 3 · WHAT IS IBMS (signature hub) -->
+    <section class="slide dark">
+      <div class="hub-wrap">
+        <div class="hub-copy">
+          <span class="eyebrow">The Solution</span>
+          <h2 style="margin-top:16px">Integrated Building<br>Management System</h2>
+          <p class="lede">Every subsystem — safety, security, comfort, energy — reports into one command platform. One operator. One screen. One source of truth — so the building responds as a single, coordinated whole.</p>
+        </div>
+        <div class="hub-stage">
+          <svg class="hub-svg" viewBox="0 0 440 440" aria-label="IBMS hub diagram">
+            <defs>
+              <linearGradient id="gline" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#E0218A"/>
+              </linearGradient>
+              <radialGradient id="gcore" cx="50%" cy="40%" r="70%">
+                <stop offset="0" stop-color="#E0218A"/><stop offset="1" stop-color="#7C3AED"/>
+              </radialGradient>
+            </defs>
+            <!-- spokes -->
+            <g id="spokes"></g>
+            <!-- pulse rings -->
+            <circle class="pulse-ring" cx="220" cy="220"/>
+            <circle class="pulse-ring" cx="220" cy="220" style="animation-delay:1.5s"/>
+            <!-- nodes -->
+            <g id="nodes"></g>
+            <!-- core -->
+            <circle class="hub-core" cx="220" cy="220" r="58"/>
+            <text class="core-label" x="220" y="214" text-anchor="middle" font-size="14">COMMAND</text>
+            <text class="core-label" x="220" y="232" text-anchor="middle" font-size="14">CENTER</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · SCOPE -->
+    <section class="slide">
+      <div class="head-block">
+        <span class="eyebrow">Scope</span>
+        <h2>Six systems. One platform.</h2>
+      </div>
+      <div class="scope">
+        <div class="card"><span class="tag mono">01</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c1 3-2 4-2 7a4 4 0 0 0 8 0c0-2-1-3-2-5 0 2-1 3-2 3 0-3-1-5-0-5Z"/><path d="M12 21a6 6 0 0 1-6-6c0-2 1-4 2-5"/></svg></div><h4>Fire &amp; Life Safety</h4><p>Detection, alarm, sprinkler and voice evacuation — monitored live, acted on automatically.</p></div>
+        <div class="card"><span class="tag mono">02</span><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/><circle cx="9" cy="12" r="2.2"/></svg></div><h4>CCTV + Video Analytics</h4><p>Cameras that flag intrusion, missing PPE and vehicles — not just record footage.</p></div>
+        <div class="card"><span class="tag mono">03</span><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg></div><h4>Access Control</h4><p>Who enters which zone, logged to the second — gates, turnstiles and high-risk areas.</p></div>
+        <div class="card"><span class="tag mono">04</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 14 2-7h6"/></svg></div><h4>HVAC &amp; Automation</h4><p>Comfort, air handling and ventilation — tuned automatically, zone by zone.</p></div>
+        <div class="card"><span class="tag mono">05</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div><h4>Power &amp; Energy</h4><p>DG sets, transformers and meters watched in real time — consumption and faults.</p></div>
+        <div class="card"><span class="tag mono">06</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 4V5L8 9H4Z"/><path d="M18 8a6 6 0 0 1 0 8"/></svg></div><h4>PA / Voice Evacuation</h4><p>Plant-wide announcements and clear, calm emergency guidance to every zone.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 · USE CASE 1 -->
+    <section class="slide">
+      <div class="head-block">
+        <span class="eyebrow">Use Case 01 · Fire Event</span>
+        <h2>A detector trips in the Paint Shop.<br>Here's what happens — automatically.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n mono">1</span><p>Smoke detector triggers in the Paint Shop.</p></div>
+        <div class="step"><span class="n mono">2</span><p>IBMS pulls the nearest camera onto the operator's screen — instantly.</p></div>
+        <div class="step"><span class="n mono">3</span><p>Escape-route doors unlock; high-risk zones lock down.</p></div>
+        <div class="step"><span class="n mono">4</span><p>HVAC dampers adjust to contain the smoke.</p></div>
+        <div class="step"><span class="n mono">5</span><p>Voice evacuation plays in the affected zone — only where needed.</p></div>
+        <div class="step"><span class="n mono">6</span><p>Safety officer alerted by SMS; every action time-stamped and logged.</p></div>
+      </div>
+      <p class="foot-note mono">Seconds, not minutes — no operator switching between five systems.</p>
+    </section>
+
+    <!-- 6 · USE CASE 2 · ENERGY -->
+    <section class="slide">
+      <div class="head-block">
+        <span class="eyebrow">Use Case 02 · Energy &amp; Uptime</span>
+        <h2>Catch problems before they cost you.</h2>
+      </div>
+      <div class="feat">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-7 4 5"/><path d="M3 21h18"/></svg></div><h4>Everything, watched live</h4><p>Every meter, DG set and AHU monitored in real time on one dashboard.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v6m0 12v-3M5 12H2m20 0h-3"/><circle cx="12" cy="12" r="4"/></svg></div><h4>Faults, flagged early</h4><p>An AHU drawing abnormal power gets flagged before it fails — not after.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="13" width="3" height="7"/><rect x="10.5" y="8" width="3" height="12"/><rect x="17" y="4" width="3" height="16"/></svg></div><h4>Energy, shop by shop</h4><p>Consumption tracked per area to find exactly where energy leaks.</p></div>
+      </div>
+      <p class="foot-note mono">Predictive maintenance instead of breakdowns — and a lower energy bill.</p>
+    </section>
+
+    <!-- 7 · LIVE DASHBOARD -->
+    <section class="slide dark" data-dash>
+      <div class="head-block" style="margin-bottom:16px">
+        <span class="eyebrow">See It In Action</span>
+        <h2>This is what the operator sees.</h2>
+      </div>
+      <div class="console">
+        <div class="con-bar">
+          <div class="con-id"><span class="cdot"></span> LAYER 1 · COMMAND CENTER</div>
+          <div class="con-clock mono" id="conClock">--:--:--</div>
+          <div class="con-pills">
+            <span class="pp ok">FIRE</span>
+            <span class="pp ok">ACCESS</span>
+            <span class="pp ok">HVAC</span>
+            <span class="pp warn">POWER</span>
+          </div>
+        </div>
+        <div class="con-grid">
+          <!-- cameras -->
+          <div class="con-col">
+            <div class="cam-grid" id="camGrid">
+              <div class="cam"><div class="feed"></div><div class="scan"></div><span class="live"><i></i>LIVE</span><span class="lbl">CAM 01 · GATE</span><span class="ts" data-ts></span><div class="mbox"></div></div>
+              <div class="cam"><div class="feed"></div><div class="scan" style="animation-delay:.8s"></div><span class="live"><i></i>LIVE</span><span class="lbl">CAM 04 · PAINT</span><span class="ts" data-ts></span><div class="mbox"></div></div>
+              <div class="cam"><div class="feed"></div><div class="scan" style="animation-delay:1.6s"></div><span class="live"><i></i>LIVE</span><span class="lbl">CAM 09 · ASSY</span><span class="ts" data-ts></span><div class="mbox"></div></div>
+              <div class="cam"><div class="feed"></div><div class="scan" style="animation-delay:2.4s"></div><span class="live"><i></i>LIVE</span><span class="lbl">CAM 12 · PERIM</span><span class="ts" data-ts></span><div class="mbox"></div></div>
+            </div>
+          </div>
+          <!-- center: KPIs + live chart -->
+          <div class="con-center">
+            <div class="panel">
+              <div class="ph">Plant Load · Live <span class="mono" id="loadNow" style="color:#16C098">— kW</span></div>
+              <div class="kpis">
+                <div class="kpi"><b id="kEnergy">—<small> kW</small></b><span>Total Draw</span></div>
+                <div class="kpi"><b id="kTemp">—<small> °C</small></b><span>Avg Zone</span></div>
+                <div class="kpi"><b id="kCams">142<small>/142</small></b><span>Cameras Up</span></div>
+              </div>
+              <div class="chartbox">
+                <svg id="loadChart" viewBox="0 0 600 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="cfill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="rgba(124,58,237,.45)"/><stop offset="1" stop-color="rgba(124,58,237,0)"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="cArea" fill="url(#cfill)"/>
+                  <path id="cLine" fill="none" stroke="url(#gline)" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <!-- events -->
+          <div class="con-col">
+            <div class="panel" style="flex:1; display:flex; flex-direction:column;">
+              <div class="ph">Live Notifications <span class="mono" style="color:#9C8BD6">●●●</span></div>
+              <div class="events" id="events"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="vid-note">Representative Layer 1 command-center interface — fire, access, power, HVAC and security events all surface here as live notifications, on one screen.</p>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="slide">
+      <div class="head-block">
+        <span class="eyebrow">The Impact</span>
+        <h2>What the Gujarat plant gets.</h2>
+      </div>
+      <div class="impact">
+        <div class="istat"><b>Seconds, not minutes</b><p>Incident response runs automatically across every system at once.</p></div>
+        <div class="istat"><b>One operator</b><p>A single screen replaces a wall of separate, disconnected consoles.</p></div>
+        <div class="istat"><b>Lower energy spend</b><p>Live monitoring surfaces waste shop by shop, before it adds up.</p></div>
+        <div class="istat"><b>Full audit trail</b><p>Every alarm and action time-stamped and logged for compliance.</p></div>
+        <div class="istat"><b>Fewer false alarms</b><p>Analytics verify threats, so teams act only when it matters.</p></div>
+        <div class="istat"><b>Built to scale</b><p>Add a block, a gate or a whole site onto the same platform.</p></div>
+      </div>
+    </section>
+
+    <!-- 11 · CLOSE -->
+    <section class="slide dark close">
+      <div class="cover-brand">
+        <span class="logo-mark"><b>L1</b></span>
+        <span class="logo-word">Layer 1<small>SECURITY · SURVEILLANCE · INTEGRATION</small></span>
+      </div>
+      <span class="eyebrow">The Close</span>
+      <h1 style="font-size:62px">One integrator.<br><span class="grad-text">End to end.</span></h1>
+      <div class="dbm">
+        <span class="pill mono"><b>01</b> &nbsp;Design</span>
+        <span class="pill mono"><b>02</b> &nbsp;Build</span>
+        <span class="pill mono"><b>03</b> &nbsp;Maintain</span>
+      </div>
+      <p class="lede" style="max-width:54ch">Layer 1 designs, deploys and maintains the entire integrated system — a single point of accountability from the first camera to the command center.</p>
+      <div class="cta"><span class="big grad-text">Let's walk your plant.</span></div>
+      <p class="contact mono">Sonik Satapathy · Layer 1 &nbsp;|&nbsp; +91 99220 10022</p>
+    </section>
+
+  </div>
+</div>
+
+<div id="chrome">
+  <div class="deck-brand"><span class="m"><b>L1</b></span> IBMS · MARUTI</div>
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <button class="nbtn tbtn" id="themeBtn" aria-label="Toggle dark / light mode">
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+    </button>
+    <span class="counter mono" id="counter">01 / 09</span>
+    <button class="nbtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="nbtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+</div>
+
+<script>
+/* ---------- HUB DIAGRAM BUILD ---------- */
+(function(){
+  const nodes=[
+    {l:["FIRE &","LIFE SAFETY"]},{l:["CCTV +","ANALYTICS"]},{l:["ACCESS","CONTROL"]},
+    {l:["HVAC /","BMS"]},{l:["POWER &","ENERGY"]},{l:["PA / VOICE","EVAC"]}
+  ];
+  const cx=220, cy=220, R=158, NS=document.getElementById('nodes'), SP=document.getElementById('spokes');
+  nodes.forEach((n,i)=>{
+    const a=(-90 + i*60)*Math.PI/180;
+    const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    // spoke
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('class','spoke');
+    p.setAttribute('d',`M${cx} ${cy} L${x} ${y}`);
+    p.style.animationDelay=(i*0.25)+'s';
+    SP.appendChild(p);
+    // node circle
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('class','node-c'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',40);
+    NS.appendChild(c);
+    const d=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    d.setAttribute('class','node-dot'); d.setAttribute('cx',x); d.setAttribute('cy',y-22); d.setAttribute('r',2.5);
+    NS.appendChild(d);
+    n.l.forEach((line,li)=>{
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('class','node-label'); t.setAttribute('x',x); t.setAttribute('y',y+ (li*13) + (n.l.length===2?2:6));
+      t.setAttribute('text-anchor','middle'); t.textContent=line;
+      NS.appendChild(t);
+    });
+  });
+})();
+
+/* ---------- COVER GLOW DOTS ---------- */
+(function(){
+  const g=document.getElementById('coverGlow'); if(!g) return;
+  const cols=['#7C3AED','#E0218A','#2DD4DA'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    const sz=3+Math.random()*5;
+    s.style.width=s.style.height=sz+'px';
+    s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*100)+'%';
+    s.style.background=cols[i%3];
+    s.style.animationDelay=(Math.random()*4)+'s';
+    g.appendChild(s);
+  }
+})();
+
+/* ---------- LIVE DASHBOARD ---------- */
+const dashEls={
+  clock:document.getElementById('conClock'),
+  events:document.getElementById('events'),
+  loadNow:document.getElementById('loadNow'),
+  kEnergy:document.getElementById('kEnergy'),
+  kTemp:document.getElementById('kTemp'),
+  line:document.getElementById('cLine'),
+  area:document.getElementById('cArea'),
+  cams:[...document.querySelectorAll('#camGrid .cam')]
+};
+let dashTimers=[], chartData=[], dashOn=false;
+
+const EVENTS=[
+  {t:'acc', m:'Gate 2 · access granted — ID 4821'},
+  {t:'sec', m:'CAM 12 · motion detected, perimeter'},
+  {t:'ok',  m:'AHU-3 · running nominal'},
+  {t:'pow', m:'DG-1 · load 64% — within range'},
+  {t:'ok',  m:'Zone B · temperature normal'},
+  {t:'sec', m:'CAM 01 · vehicle logged — GJ 01 ····'},
+  {t:'fire',m:'Smoke loop 4 · self-test passed'},
+  {t:'acc', m:'Turnstile 5 · entry — staff badge'},
+  {t:'ok',  m:'Chiller 2 · setpoint reached'},
+  {t:'sec', m:'CAM 09 · restricted-zone clear'},
+  {t:'pow', m:'Transformer T1 · 11kV stable'},
+  {t:'ok',  m:'PA zone 3 · line check OK'},
+  {t:'acc', m:'Gate 1 · visitor checked in'},
+  {t:'sec', m:'Perimeter loop · all sectors clear'}
+];
+function timeStr(d){return d.toTimeString().slice(0,8);}
+let lastEv=-1;
+function pushEvent(){
+  if(!dashEls.events) return;
+  let i; do{ i=Math.floor(Math.random()*EVENTS.length);}while(i===lastEv && EVENTS.length>1);
+  lastEv=i; const e=EVENTS[i];
+  const row=document.createElement('div');
+  row.className='ev '+(e.t==='ok'?'':e.t);
+  row.innerHTML=`<span class="et mono">${timeStr(new Date())}</span><span class="em">${e.m}</span>`;
+  dashEls.events.prepend(row);
+  while(dashEls.events.children.length>6) dashEls.events.lastChild.remove();
+}
+function drawChart(){
+  if(!dashEls.line) return;
+  const W=600,H=200,n=chartData.length;
+  if(n<2) return;
+  const max=Math.max(...chartData)*1.12, min=Math.min(...chartData)*0.9;
+  const pts=chartData.map((v,i)=>{
+    const x=i/(n-1)*W, y=H-((v-min)/(max-min||1))*(H-24)-12;
+    return [x,y];
+  });
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  dashEls.line.setAttribute('d',line);
+  dashEls.area.setAttribute('d',line+` L${W} ${H} L0 ${H} Z`);
+}
+function tickData(){
+  const base=2400+Math.sin(Date.now()/9000)*180;
+  const v=Math.round(base+(Math.random()-0.5)*160);
+  chartData.push(v); if(chartData.length>40) chartData.shift();
+  drawChart();
+  if(dashEls.loadNow) dashEls.loadNow.textContent=v.toLocaleString()+' kW';
+  if(dashEls.kEnergy) dashEls.kEnergy.innerHTML=v.toLocaleString()+'<small> kW</small>';
+  if(dashEls.kTemp) dashEls.kTemp.innerHTML=(22.5+Math.random()*1.4).toFixed(1)+'<small> °C</small>';
+}
+function flashMotion(){
+  const cam=dashEls.cams[Math.floor(Math.random()*dashEls.cams.length)];
+  if(!cam) return; const box=cam.querySelector('.mbox'); if(!box) return;
+  box.style.left=(15+Math.random()*45)+'%'; box.style.top=(20+Math.random()*40)+'%';
+  box.style.transition='opacity .3s'; box.style.opacity='1';
+  setTimeout(()=>{box.style.opacity='0';}, 1400);
+}
+function startDash(){
+  if(dashOn) return; dashOn=true;
+  chartData=[]; for(let i=0;i<24;i++) tickData();
+  dashEls.events.innerHTML=''; for(let i=0;i<5;i++) pushEvent();
+  const clk=()=>{ if(dashEls.clock) dashEls.clock.textContent=timeStr(new Date()); };
+  clk();
+  dashEls.cams.forEach(c=>{const ts=c.querySelector('[data-ts]'); if(ts) ts.textContent=timeStr(new Date());});
+  dashTimers.push(setInterval(clk,1000));
+  dashTimers.push(setInterval(()=>{ tickData(); dashEls.cams.forEach(c=>{const ts=c.querySelector('[data-ts]'); if(ts) ts.textContent=timeStr(new Date());}); },1200));
+  dashTimers.push(setInterval(pushEvent,2200));
+  dashTimers.push(setInterval(flashMotion,2600));
+}
+function stopDash(){
+  dashOn=false; dashTimers.forEach(clearInterval); dashTimers=[];
+}
+
+/* ---------- DECK NAV ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const total=slides.length;
+let idx=0;
+const counter=document.getElementById('counter');
+const prog=document.querySelectorAll('#progress');
+const prevBtn=document.getElementById('prev'), nextBtn=document.getElementById('next');
+const dotsWrap=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('button');d.className='dot'+(i===0?' on':'');d.onclick=()=>go(i);dotsWrap.appendChild(d);});
+const dots=[...dotsWrap.children];
+
+function go(n){
+  if(n<0||n>=total) return;
+  if(slides[idx].hasAttribute('data-dash') && n!==idx) stopDash();
+  slides[idx].classList.remove('active');
+  idx=n;
+  slides[idx].classList.add('active');
+  if(slides[idx].hasAttribute('data-dash')) startDash();
+  dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+  counter.textContent=String(idx+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  prog.forEach(p=>p.style.width=((idx)/(total-1)*100)+'%');
+  prevBtn.disabled=idx===0; nextBtn.disabled=idx===total-1;
+}
+prevBtn.onclick=()=>go(idx-1); nextBtn.onclick=()=>go(idx+1);
+
+/* ---------- THEME TOGGLE ---------- */
+const themeBtn=document.getElementById('themeBtn');
+function toggleTheme(){
+  document.body.dataset.theme = document.body.dataset.theme==='light' ? 'dark' : 'light';
+}
+themeBtn.onclick=toggleTheme;
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(idx+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1);}
+  else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(total-1);}
+  else if(e.key==='f'||e.key==='F'){toggleFs();}
+  else if(e.key==='t'||e.key==='T'){toggleTheme();}
+});
+
+/* ---------- SCALING ---------- */
+const deck=document.getElementById('deck');
+function scale(){
+  const pad=46, chrome=58;
+  const sw=(window.innerWidth-pad)/1280;
+  const sh=(window.innerHeight-pad-chrome)/720;
+  deck.style.transform='scale('+Math.min(sw,sh)+')';
+}
+window.addEventListener('resize',scale); scale();
+
+/* ---------- FULLSCREEN ---------- */
+function toggleFs(){
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen?.();}
+  else{document.exitFullscreen?.();}
+}
+go(0);
+</script>
+</body>
+</html>
